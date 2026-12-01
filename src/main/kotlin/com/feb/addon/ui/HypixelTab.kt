@@ -1,13 +1,19 @@
 package com.feb.addon.ui
 
+import com.feb.addon.HypixelConfig
 import com.feb.addon.ui.categories.*
+import com.feb.mod.addon.AddonConfig
+import com.feb.mod.addon.AddonContext
 import com.feb.mod.ui.gui.FebModGui
 import com.feb.mod.ui.gui.components.FebButton
 import com.feb.mod.ui.gui.tabs.FebTab
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.network.chat.Component
 
-class HypixelTab : FebTab {
+class HypixelTab(
+    private val config: AddonConfig<HypixelConfig>,
+    private val context: AddonContext
+) : FebTab {
     override val displayName = "Hypixel Addon"
 
     private lateinit var screen: FebModGui
@@ -30,7 +36,7 @@ class HypixelTab : FebTab {
         }
 
         addCategory("Settings", 88) {
-            screen.openSubScreen(SettingsTab(screen))
+            screen.openSubScreen(SettingsTab(screen, config, context))
         }
 
         addCategory("Failsafes", 114) {

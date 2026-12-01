@@ -15,6 +15,8 @@ import com.feb.mod.ui.gui.tabs.FebTab
 import com.feb.addon.command.failsafe.*
 import com.feb.addon.config.Config
 import com.feb.addon.ui.hud.DebugHud
+import com.feb.addon.pathfinder.PathHighlighter
+import com.feb.mod.api.event.events.RenderFrameEvent
 import com.ibm.icu.impl.locale.LocaleValidityChecker
 
 class HypixelAddon : FebAddon {
@@ -32,8 +34,11 @@ class HypixelAddon : FebAddon {
         Commands.registerAll(context.commands)
         FailsafeCommands.register(context.commands)
         RotationTestRunner.init(context)
-        DebugHud.initialize(context)
+        DebugHud.initialize(context, config.current.debugHudEnabled)
         WhereAmICommand.register(context.commands)
+        context.events.on<RenderFrameEvent> {
+            PathHighlighter.render()
+        }
         println("Hypixel addon loaded")
     }
 
@@ -42,6 +47,6 @@ class HypixelAddon : FebAddon {
     }
 
     override fun createTab(screen: FebModGui): FebTab {
-        return HypixelTab()
+        return HypixelTab(config, context)
     }
 }

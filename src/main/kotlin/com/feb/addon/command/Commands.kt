@@ -12,11 +12,13 @@ object Commands {
             AntiCobbleBreaker.toggle()
         }
 
+        PathfinderCommand.register(commands)
+
         commands.register("rotate") {
             val args = it.args
 
             if (args.isEmpty()) {
-                println("Usage: .rotate <yaw> <pitch>  |  .rotate test <count>")
+                println("Usage: .rotate <yaw> <pitch> | .rotate test <count>")
                 return@register
             }
 

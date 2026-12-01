@@ -4,16 +4,32 @@ import net.minecraft.client.Minecraft
 
 object LocationUtils {
 
+    private var cachedLocation: String? = null
+    private var lastUpdate = 0L
+
+    private const val UPDATE_INTERVAL = 2000L
+
     val location: String?
         get() {
-            for (line in TabListUtils.getUnformattedNames()) {
-                if (line.startsWith("Area: ") || line.startsWith("Dungeon: ")) {
-                    return convertToLocation(line.substringAfter(": ").trim())
-                }
+            val now = System.currentTimeMillis()
+
+            if (now - lastUpdate >= UPDATE_INTERVAL) {
+                cachedLocation = detectLocation()
+                lastUpdate = now
             }
 
-            return null
+            return cachedLocation
         }
+
+    private fun detectLocation(): String? {
+        for (line in TabListUtils.getUnformattedNames()) {
+            if (line.startsWith("Area: ") || line.startsWith("Dungeon: ")) {
+                return convertToLocation(line.substringAfter(": ").trim())
+            }
+        }
+
+        return null
+    }
 
     private fun convertToLocation(name: String): String? {
         return when (name) {
@@ -22,7 +38,6 @@ object LocationUtils {
             "Dungeon Hub" -> "Dungeon Hub"
             "The Farming Islands" -> {
                 val player = Minecraft.getInstance().player ?: return null
-
                 if (player.z > -320) "The Barn" else "Mushroom Desert"
             }
             "The Park" -> "The Park"
